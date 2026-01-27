@@ -2,6 +2,7 @@
 
 void initializeBuffer(CircularBuffer* buffer) {
     buffer->ptr = 0;
+    buffer->sum = 0;
 }
 
 void enqueue(CircularBuffer* buffer, int value){
@@ -9,7 +10,7 @@ void enqueue(CircularBuffer* buffer, int value){
     buffer->sum += value;
 
     buffer->data[buffer->ptr] = value;
-    buffer->ptr = (buffer->ptr + 1) & BUFFER_SIZE;
+    buffer->ptr = (buffer->ptr + 1) % BUFFER_SIZE;
 }
 
 float getMeanValue(CircularBuffer* buffer) {

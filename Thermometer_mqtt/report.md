@@ -109,7 +109,7 @@ Tarefas:
 - Utilizar o nó “chart” para mostrar os valores de humidade.
 - Utilizar o nó “switch/button” para controlar a iluminação. Mostrar a indicação de “on” ou “off” através do nó “text”.
 
-Por forma a usar estes sensores, é necessária a instalação do FlowFuse, uma vez que estes componentes foram segregados para o seu próprio pacote.
+Por forma a usar estes widgets, é necessária a instalação do FlowFuse, uma vez que estes componentes foram segregados para o seu próprio pacote.
 
 ![Pacote flowfuse](report_assets/flowfuse_package.png)
 

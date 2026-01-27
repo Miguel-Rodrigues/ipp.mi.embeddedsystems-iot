@@ -111,7 +111,7 @@ Tarefas:
 
 Por forma a usar estes sensores, é necessária a instalação do FlowFuse, uma vez que estes componentes foram segregados para o seu próprio pacote.
 
-![Pacote flowfuse](report_assets\flowfuse_package.png)
+![Pacote flowfuse](report_assets/flowfuse_package.png)
 
 Aqui fica o fluxograma para estas tarefas:
 ![flow1](report_assets/flow1.png)

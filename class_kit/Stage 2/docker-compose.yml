@@ -1,0 +1,12 @@
+# Optional: a local MQTT broker on port 1883, used to replay the recorded
+# Helsinki feed when the live feed or the network is not working.
+#
+#   docker compose up -d      start it
+#   docker compose down       stop it
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro

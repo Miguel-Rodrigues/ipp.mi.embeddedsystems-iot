@@ -6,20 +6,6 @@
 #include "gps_debug.hpp"
 #include "Platform.hpp"
 
-#ifndef TEST_CASE
-#define TEST_CASE(...)
-#endif
-
-
-// ---- Scenario (repeats every CYCLE_LEN samples) ----
-//  0-24  moving
-// 25-34  stationary (stop at a tram stop), jitter only
-// 35-44  moving
-// 45-47  invalid samples (no fix, tram keeps moving)
-// 48-59  moving
-//    60  unrealistic jump (flagged valid by the "receiver")
-// 61-69  moving
-
 void setUp(void) {
     initializeSensor();
     delay(1000); 
@@ -29,8 +15,15 @@ void tearDown(void) {
     // nothing to do here...
 }
 
-
 #pragma region haversine_should_return_correct_distance Input Cases
+// ---- Scenario (repeats every CYCLE_LEN samples) ----
+//  0-24  moving
+// 25-34  stationary (stop at a tram stop), jitter only
+// 35-44  moving
+// 45-47  invalid samples (no fix, tram keeps moving)
+// 48-59  moving
+//    60  unrealistic jump (flagged valid by the "receiver")
+// 61-69  moving
 struct HaversineCase {
     double lat1, lon1, lat2, lon2, expected;
     const char *name;
@@ -52,18 +45,18 @@ void haversine_should_return_correct_distance() {
 void readGPS_should_return_realistic_movement()
 {
     GPSData lastGPSData;
-    char phases[4][2] = {{69, 23}, {34, 43}, {47, 58}, {60, 0}};
+    char phases[4][2] = {{0, 24}, {35, 44}, {48, 59}, {61, 69}};
     float expected = 0.5f; //500cm
     for (char i = 0; i < 4; i++) {
         setSampleIndex(phases[i][0]);
-        while(getSampleIndex() <= phases[i][1]) {
+        do {
             GPSData newGPSData;
             bool result = readGPS(newGPSData);
             float actual = haversine(lastGPSData.latitude, lastGPSData.longitude, newGPSData.latitude, newGPSData.longitude);
             TEST_ASSERT_TRUE(result);
             TEST_ASSERT_FLOAT_WITHIN(0.1f, expected, actual);
             delay(SAMPLE_INTERVAL + 1);
-        }
+        } while(getSampleIndex() <= phases[i][1])
     }
 }
 

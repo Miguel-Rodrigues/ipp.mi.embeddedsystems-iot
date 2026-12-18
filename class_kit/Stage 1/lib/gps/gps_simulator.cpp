@@ -1,7 +1,7 @@
 #include "config.hpp"
 #include "gps.hpp"
 #include "gps_debug.hpp"
-#include "Platform.hpp"
+#include "platform.hpp"
 
 #if GPS_SIMULATION == 1
 

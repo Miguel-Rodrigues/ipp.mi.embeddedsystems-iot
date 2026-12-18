@@ -6,7 +6,7 @@
     #include <chrono>
     #include <cmath>
     #include <cstdlib>
-    
+
     using namespace std;
 
     inline unsigned long millis()
@@ -36,7 +36,7 @@
         }
     #else
         #include <unistd.h>
-        void delay(unsigned long ms)
+        inline void delay(unsigned long ms)
         {
             usleep(ms * 1000); // takes microseconds
         }

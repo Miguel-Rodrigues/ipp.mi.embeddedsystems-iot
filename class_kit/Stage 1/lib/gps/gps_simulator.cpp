@@ -42,6 +42,9 @@ static bool isStationary(int phase) { return phase >= 25 && phase <= 34; }
 static bool isInvalid(int phase)    { return phase >= 45 && phase <= 47; }
 static bool isJump(int phase)       { return phase == 60; }
 
+int getDeparture() { return (direction == 1) ? leg : leg + 1; }
+int getDestination() { return (direction == 1) ? leg + 1 : leg; }
+
 // Metres between two points (haversine)
 float haversine(float lat1, float lon1, float lat2, float lon2) {
     float la1 = radians(lat1), lo1 = radians(lon1);
@@ -50,8 +53,10 @@ float haversine(float lat1, float lon1, float lat2, float lon2) {
     float s_lat = sinf((la2 - la1) / 2.0f);
     float s_lon = sinf((lo2 - lo1) / 2.0f);
     float h = s_lat * s_lat + cosf(la1) * cosf(la2) * s_lon * s_lon;
+    float asin_h  = asinf(sqrtf(h));
+    float distance = 2.0f * EARTH_RADIUS * asin_h;
 
-    return 2.0f * EARTH_RADIUS * asinf(sqrtf(h));
+    return distance;
 }
 
 // Random value in [-1, 1]
@@ -80,8 +85,8 @@ void advance(float metres) {
     float length;
 
     while (true) {
-        from = (direction == 1) ? leg : leg + 1;
-        to   = (direction == 1) ? leg + 1 : leg;
+        from = getDeparture();
+        to   = getDestination();
         length = haversine(ROUTE_LAT[from], ROUTE_LON[from], ROUTE_LAT[to], ROUTE_LON[to]);
 
         float left = length - along;
@@ -119,7 +124,7 @@ bool readGPS(GPSData &data) {
 
     // The tram moves in every phase except the stop
     if (!isStationary(phase)) {
-        advance(TRAM_SPEED_MS * SAMPLE_INTERVAL / 1000.0f);
+        advance(TRAM_SPEED_MS * SAMPLE_INTERVAL / 1000.0f); //5m
     }
 
     // Small position fluctuations (metres -> degrees)
@@ -133,7 +138,8 @@ bool readGPS(GPSData &data) {
         // Lost fix: no usable coordinates
         simulated_tram.latitude  = 0.0f;
         simulated_tram.longitude = 0.0f;
-    } else if (isJump(phase)) {
+    }
+    else if (isJump(phase)) {
         // Receiver glitch: still flagged valid, but physically impossible
         simulated_tram.latitude += JUMP_LAT_DEG;
         simulated_tram.longitude += JUMP_LON_DEG;
@@ -155,6 +161,8 @@ void setSampleIndex(int newIndex) {
 }
 
 int getSampleIndex() { return sampleIndex; }
+float getRouteLat(int index) { return ROUTE_LAT[index]; }
+float getRouteLon(int index) { return ROUTE_LON[index]; }
 
 #pragma endregion DEBUG
 

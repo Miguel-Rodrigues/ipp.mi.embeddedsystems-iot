@@ -43,7 +43,7 @@
     #endif
 
     //copied from Arduino.h
-    #define DEG_TO_RAD 0.017453292519943295769236907684886
-    #define radians(deg) ((deg)*DEG_TO_RAD)
+        #define DEG_TO_RAD 0.017453292519943295769236907684886
+        #define radians(deg) ((deg)*DEG_TO_RAD)
     #define constrain(amt,low,high) ((amt)<(low)?(low):((amt)>(high)?(high):(amt)))
 #endif

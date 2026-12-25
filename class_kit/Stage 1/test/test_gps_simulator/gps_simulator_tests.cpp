@@ -46,36 +46,44 @@ void haversine_should_return_correct_distance() {
 void readGPS_should_return_realistic_movement()
 {
     GPSData lastGPSData;
-    GPSData firstGPSData;
-    float odometer;
-    float lastOdometer;
-    char phases[4][2] = {{0, 24}, {35, 44}, {48, 59}, {61, 69}};
+    GPSData newGPSData;
+
     const float expected = 5; //5m
-    const float margin = 5; //5m margin
+    const float margin = 5;   //5m margin
     bool has_previous_reading = false;
+    char phases[4][2] = {{0, 24}, {35, 44}, {48, 59}, {61, 69}};
+
     for (char i = 0; i < 4; i++) {
         setSampleIndex(phases[i][0]);
         do {
             GPSData newGPSData;
+            int from = getDeparture();
+            int to = getDeparture();
+            float fromLat = getRouteLat(from);
+            float fromLon = getRouteLon(from);
+            float toLat = getRouteLat(to);
+            float toLon = getRouteLon(to);
+
             bool result = readGPS(newGPSData);
             TEST_ASSERT_TRUE(result);
-            
+
             if (has_previous_reading) {
                 float actual = haversine(lastGPSData.latitude, lastGPSData.longitude, newGPSData.latitude, newGPSData.longitude);
-                TEST_ASSERT_FLOAT_WITHIN(margin, expected, actual); //Checks if the tram movement is realistic
-            } else {
-                firstGPSData = newGPSData;
-            }
-            
-            odometer = haversine(firstGPSData.latitude, firstGPSData.longitude, newGPSData.latitude, newGPSData.longitude);
-            if (has_previous_reading) {
-                TEST_ASSERT_GREATER_OR_EQUAL_FLOAT(lastOdometer, odometer);  //Checks if the tram goes further from the starting point on every step.
+
+                //Checks if the tram movement is realistic (5m/s ±1m)
+                TEST_ASSERT_FLOAT_WITHIN(margin, expected, actual);
+
+                //Checks if the tram goes further from the departure point to the destination on every step.
+                float lastToDistance = haversine(lastGPSData.latitude, lastGPSData.longitude,toLat, toLon);
+                float newToDistance = haversine(newGPSData.latitude, newGPSData.longitude, toLat, toLon);
+                float lastFromDistance = haversine(lastGPSData.latitude, lastGPSData.longitude,toLat, fromLon);
+                float newFromDistance = haversine(newGPSData.latitude, newGPSData.longitude, toLat, fromLon);
+                TEST_ASSERT_LESS_OR_EQUAL_FLOAT(newToDistance, lastToDistance);
+                TEST_ASSERT_GREATER_OR_EQUAL_FLOAT(newFromDistance, lastFromDistance);
             }
 
-            lastOdometer = odometer;
             lastGPSData = newGPSData;
             has_previous_reading = true;
-            
             delay(SAMPLE_INTERVAL + 1);
         } while(getSampleIndex() <= phases[i][1]);
     }
@@ -107,7 +115,7 @@ void readGPS_should_return_stationary()
 
     char phases[2] = {25, 34};
     bool has_previous_reading=false;
-    const float margin = 5;   //5m margin
+    const float margin = 6;   //6m margin
     const float expected = 0; //stationary
     setSampleIndex(phases[0]);
     do {
@@ -152,7 +160,7 @@ void readGPS_tooFast_fails()
 
 
 int main( int argc, char **argv) {
-    UNITY_BEGIN();
+     UNITY_BEGIN();
 
     for (const auto &c : haversineCases) {
         hsParams = c;

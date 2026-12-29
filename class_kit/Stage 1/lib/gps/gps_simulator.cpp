@@ -80,7 +80,7 @@ void initializeSensor() {
 }
 
 // Move the tram 'metres' along the route, bouncing at both ends
-void advance(float metres) {
+void advanceTram(float metres) {
     int from, to;
     float length;
 
@@ -124,7 +124,7 @@ bool readGPS(GPSData &data) {
 
     // The tram moves in every phase except the stop
     if (!isStationary(phase)) {
-        advance(TRAM_SPEED_MS * cfg.sampleInterval / 1000.0f); //5m
+        advanceTram(TRAM_SPEED_MS * cfg.sampleInterval / 1000.0f); //5m
     }
 
     // Small position fluctuations (metres -> degrees)

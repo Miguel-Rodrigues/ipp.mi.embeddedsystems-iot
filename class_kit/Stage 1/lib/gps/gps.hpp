@@ -8,7 +8,7 @@ struct GPSData {
     string device_id;
     string mode;
     float latitude;
-    int longitude;
+    float longitude;
     int timestamp;
 };
 

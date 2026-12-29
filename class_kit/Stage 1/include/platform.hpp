@@ -1,17 +1,17 @@
 #ifndef _PLATFORM_H_
 #define _PLATFORM_H_
 
-#ifdef ARDUINO
-    #include <Arduino.h>
-    #define RestartDevice() ESP.restart()
-#else
+#ifdef ENV_UNIT_TESTS
     //Fallback macros for running the code locally
     #include <chrono>
     #include <cmath>
     #include <cstdlib>
-
+    
     using namespace std;
 
+    inline int restartCount = 0;
+    #define RestartDevice() restartCount++
+    
     inline unsigned long millis()
     {
         return static_cast<unsigned long>(
@@ -50,6 +50,8 @@
     #define DEG_TO_RAD 0.017453292519943295769236907684886
     #define radians(deg) ((deg)*DEG_TO_RAD)
     #define constrain(amt,low,high) ((amt)<(low)?(low):((amt)>(high)?(high):(amt)))
-    #define RestartDevice()
+#else
+    #include <Arduino.h>
+    #define RestartDevice() ESP.restart()
 #endif
 #endif //_PLATFORM_H_

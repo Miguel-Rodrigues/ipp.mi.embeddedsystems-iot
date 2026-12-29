@@ -4,6 +4,7 @@
 void setSampleIndex(int newIndex);
 int getSampleIndex();
 float haversine(float lat1, float lon1, float lat2, float lon2);
+void advanceTram(float metres);
 
 int getDeparture();
 int getDestination();

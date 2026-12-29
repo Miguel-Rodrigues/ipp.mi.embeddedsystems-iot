@@ -8,6 +8,7 @@
 
 void setUp(void) {
     initializeSensor();
+    setDefaultSettings();
     delay(1000); 
 }
 
@@ -84,7 +85,7 @@ void readGPS_should_return_realistic_movement()
 
             lastGPSData = newGPSData;
             has_previous_reading = true;
-            delay(SAMPLE_INTERVAL + 1);
+            delay(cfg.sampleInterval + 1);
         } while(getSampleIndex() <= phases[i][1]);
     }
 }
@@ -100,7 +101,7 @@ void readGPS_should_return_unrealistic_jump()
     TEST_ASSERT_TRUE(result);
     
     setSampleIndex(60);
-    delay(SAMPLE_INTERVAL + 1);
+    delay(cfg.sampleInterval + 1);
     
     result = readGPS(newGPSData);
     TEST_ASSERT_TRUE(result);
@@ -130,7 +131,7 @@ void readGPS_should_return_stationary()
             has_previous_reading = true;
         }
 
-        delay(SAMPLE_INTERVAL + 1);
+        delay( + 1);
     } while(getSampleIndex() <= phases[1]);
 }
 
@@ -144,13 +145,12 @@ void readGPS_should_return_invalidSample()
         TEST_ASSERT_TRUE(result);
         TEST_ASSERT_EQUAL_FLOAT(0, newGPSData.latitude); //latitude and longitude should be 0
         TEST_ASSERT_EQUAL_FLOAT(0, newGPSData.longitude);
-        delay(SAMPLE_INTERVAL + 1);
+        delay(cfg.sampleInterval + 1);
     } while(getSampleIndex() <= phases[1]);
 }
 
 void readGPS_tooFast_fails()
 {
-    
     GPSData newGPSData;
     bool result = readGPS(newGPSData);
     TEST_ASSERT_TRUE(result);
@@ -160,8 +160,7 @@ void readGPS_tooFast_fails()
 
 
 int main( int argc, char **argv) {
-     UNITY_BEGIN();
-
+    UNITY_BEGIN();
     for (const auto &c : haversineCases) {
         hsParams = c;
         RUN_TEST(haversine_should_return_correct_distance);

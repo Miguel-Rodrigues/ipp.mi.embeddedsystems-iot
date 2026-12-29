@@ -114,7 +114,7 @@ void advance(float metres) {
 // Returns false if no new sample is due yet.
 bool readGPS(GPSData &data) {
     unsigned long now = millis();
-    if (now - lastSample < SAMPLE_INTERVAL) {
+    if (now - lastSample < cfg.sampleInterval) {
         return false;
     }
     lastSample = now;
@@ -124,7 +124,7 @@ bool readGPS(GPSData &data) {
 
     // The tram moves in every phase except the stop
     if (!isStationary(phase)) {
-        advance(TRAM_SPEED_MS * SAMPLE_INTERVAL / 1000.0f); //5m
+        advance(TRAM_SPEED_MS * cfg.sampleInterval / 1000.0f); //5m
     }
 
     // Small position fluctuations (metres -> degrees)
